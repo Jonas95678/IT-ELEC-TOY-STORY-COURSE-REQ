@@ -1,0 +1,1 @@
+Nothing should be ignored based on the provided file changes. The modified file 'IT-ELEC-TOY-STORY-FIXED/IT-ELEC-TOY-STORY-dynamic-main/toystory_backend/char_edit.php' is a PHP source code file that should not be added to .gitignore. Since there are no build artifacts, dependencies, or temporary files in the changes, no additional ignore rules are needed.

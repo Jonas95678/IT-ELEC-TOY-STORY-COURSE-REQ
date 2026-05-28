@@ -31,8 +31,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $q   = mysqli_query($conn, "SELECT * FROM $tablechar WHERE id=$id");
+if (!$q) {
+    die("Query failed: " . mysqli_error($conn));
+}
 $row = mysqli_fetch_assoc($q);
-if (!$row) { header("Location: dashboard.php"); exit(); }
+if (!$row) { 
+    $_SESSION['status'] = "Character not found!";
+    $_SESSION['status_type'] = 'error';
+    header("Location: dashboard.php#characters-section"); 
+    exit(); 
+}
+
+// Ensure all expected fields exist with default values
+$character = [
+    'name'         => $row['name'] ?? '',
+    'role'         => $row['role'] ?? '',
+    'quote'        => $row['quote'] ?? '',
+    'description'  => $row['description'] ?? '',
+    'avatar_url'   => $row['avatar_url'] ?? 'img/woody.jpg',
+    'css_class'    => $row['css_class'] ?? 'woody',
+    'is_displayed' => $row['is_displayed'] ?? 1
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,30 +96,30 @@ if (!$row) { header("Location: dashboard.php"); exit(); }
                     <div class="col-md-6">
                         <label class="form-label">Name <span class="text-danger">*</span></label>
                         <input type="text" class="form-control glass-input" name="name" required
-                               value="<?php echo htmlspecialchars($row['name']); ?>">
+                               value="<?php echo htmlspecialchars($character['name']); ?>">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Role <span class="text-danger">*</span></label>
                         <input type="text" class="form-control glass-input" name="role" required
-                               value="<?php echo htmlspecialchars($row['role']); ?>">
+                               value="<?php echo htmlspecialchars($character['role']); ?>">
                     </div>
                     <div class="col-12">
                         <label class="form-label">Famous Quote <span class="text-danger">*</span></label>
-                        <textarea class="form-control glass-input" name="quote" rows="2" required><?php echo htmlspecialchars($row['quote']); ?></textarea>
+                        <textarea class="form-control glass-input" name="quote" rows="2" required><?php echo htmlspecialchars($character['quote']); ?></textarea>
                     </div>
                     <div class="col-12">
                         <label class="form-label">Description <span class="text-danger">*</span></label>
-                        <textarea class="form-control glass-input" name="description" rows="3" required><?php echo htmlspecialchars($row['description']); ?></textarea>
+                        <textarea class="form-control glass-input" name="description" rows="3" required><?php echo htmlspecialchars($character['description']); ?></textarea>
                     </div>
                     <div class="col-md-7">
                         <label class="form-label">Avatar Image Path <span class="text-danger">*</span></label>
                         <input type="text" class="form-control glass-input" name="avatar_url" required
-                               value="<?php echo htmlspecialchars($row['avatar_url']); ?>">
+                               value="<?php echo htmlspecialchars($character['avatar_url']); ?>">
                         <small style="color:rgba(255,255,255,.4);">e.g. <code style="color:#F4C542;">img/woody.jpg</code></small>
                     </div>
                     <div class="col-md-5 d-flex flex-column align-items-start">
                         <label class="form-label">Current Avatar</label>
-                        <img src="<?php echo htmlspecialchars($row['avatar_url']); ?>" alt="avatar"
+                        <img src="<?php echo htmlspecialchars($character['avatar_url']); ?>" alt="avatar"
                              style="width:60px; height:60px; object-fit:cover; border-radius:50%; border:2px solid rgba(255,255,255,.3);"
                              onerror="this.src='img/woody.jpg'">
                     </div>
@@ -110,7 +129,7 @@ if (!$row) { header("Location: dashboard.php"); exit(); }
                             <?php
                             $classes = ['woody','buzz','jessie','rexy','ham','slinky'];
                             foreach ($classes as $cls) {
-                                $sel = ($row['css_class'] === $cls) ? 'selected' : '';
+                                $sel = ($character['css_class'] === $cls) ? 'selected' : '';
                                 echo "<option value=\"$cls\" $sel>$cls</option>";
                             }
                             ?>
@@ -119,8 +138,8 @@ if (!$row) { header("Location: dashboard.php"); exit(); }
                     <div class="col-md-6">
                         <label class="form-label">Display on Website?</label>
                         <select class="form-control glass-input" name="is_displayed">
-                            <option value="1" <?php echo $row['is_displayed'] ? 'selected' : ''; ?>>Yes — Show</option>
-                            <option value="0" <?php echo !$row['is_displayed'] ? 'selected' : ''; ?>>No — Hide</option>
+                            <option value="1" <?php echo $character['is_displayed'] ? 'selected' : ''; ?>>Yes — Show</option>
+                            <option value="0" <?php echo !$character['is_displayed'] ? 'selected' : ''; ?>>No — Hide</option>
                         </select>
                     </div>
                 </div>
