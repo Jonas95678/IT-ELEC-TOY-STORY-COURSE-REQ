@@ -32,7 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $q   = mysqli_query($conn, "SELECT * FROM $tablechar WHERE id=$id");
 if (!$q) {
-    die("Query failed: " . mysqli_error($conn));
+    $_SESSION['status'] = "Query failed: " . mysqli_error($conn);
+    $_SESSION['status_type'] = 'error';
+    header("Location: dashboard.php#characters-section"); 
+    exit(); 
 }
 $row = mysqli_fetch_assoc($q);
 if (!$row) { 
@@ -50,7 +53,7 @@ $character = [
     'description'  => $row['description'] ?? '',
     'avatar_url'   => $row['avatar_url'] ?? 'img/woody.jpg',
     'css_class'    => $row['css_class'] ?? 'woody',
-    'is_displayed' => $row['is_displayed'] ?? 1
+    'is_displayed' => isset($row['is_displayed']) ? (int)$row['is_displayed'] : 1
 ];
 ?>
 <!DOCTYPE html>

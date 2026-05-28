@@ -11,10 +11,24 @@ while ($row = mysqli_fetch_assoc($movies_result)) {
 }
 
 // Fetch displayed characters
-$chars_result = mysqli_query($conn, "SELECT * FROM $tablechar WHERE is_displayed = 1 ORDER BY id ASC");
 $characters = [];
-while ($row = mysqli_fetch_assoc($chars_result)) {
-    $characters[] = $row;
+$chars_result = mysqli_query($conn, "SELECT * FROM $tablechar WHERE is_displayed = 1 ORDER BY id ASC");
+if ($chars_result) {
+    while ($row = mysqli_fetch_assoc($chars_result)) {
+        // Ensure all fields have values even if NULL in database
+        $characters[] = [
+            'id' => $row['id'] ?? 0,
+            'name' => $row['name'] ?? 'Unknown',
+            'role' => $row['role'] ?? '',
+            'quote' => $row['quote'] ?? '',
+            'description' => $row['description'] ?? '',
+            'avatar_url' => $row['avatar_url'] ?? 'img/woody.jpg',
+            'css_class' => $row['css_class'] ?? 'woody',
+            'is_displayed' => $row['is_displayed'] ?? 1
+        ];
+    }
+} else {
+    error_log("Characters query failed: " . mysqli_error($conn));
 }
 
 // Timeline data for About section (static Toy Story facts)
@@ -374,18 +388,18 @@ $isAdmin = isset($_SESSION['username']);
             <div class="characters-grid">
                 <?php if (!empty($characters)): ?>
                     <?php foreach ($characters as $char): ?>
-                    <div class="character-card <?php echo htmlspecialchars($char['css_class'] ?? ''); ?>">
+                    <div class="character-card <?php echo htmlspecialchars($char['css_class']); ?>">
                         <div class="character-avatar">
-                            <img src="<?php echo htmlspecialchars($char['avatar_url'] ?? 'img/woody.jpg'); ?>"
-                                 alt="<?php echo htmlspecialchars($char['name'] ?? 'Unknown'); ?>"
+                            <img src="<?php echo htmlspecialchars($char['avatar_url']); ?>"
+                                 alt="<?php echo htmlspecialchars($char['name']); ?>"
                                  onerror="this.src='img/woody.jpg'">
                         </div>
                         <div class="character-overlay"></div>
                         <div class="character-info">
-                            <h3><?php echo htmlspecialchars($char['name'] ?? 'Unknown'); ?></h3>
-                            <p class="character-role"><?php echo htmlspecialchars($char['role'] ?? ''); ?></p>
-                            <p class="character-quote"><?php echo htmlspecialchars($char['quote'] ?? ''); ?></p>
-                            <p class="character-description"><?php echo htmlspecialchars($char['description'] ?? ''); ?></p>
+                            <h3><?php echo htmlspecialchars($char['name']); ?></h3>
+                            <p class="character-role"><?php echo htmlspecialchars($char['role']); ?></p>
+                            <p class="character-quote"><?php echo htmlspecialchars($char['quote']); ?></p>
+                            <p class="character-description"><?php echo htmlspecialchars($char['description']); ?></p>
                         </div>
                     </div>
                     <?php endforeach; ?>
