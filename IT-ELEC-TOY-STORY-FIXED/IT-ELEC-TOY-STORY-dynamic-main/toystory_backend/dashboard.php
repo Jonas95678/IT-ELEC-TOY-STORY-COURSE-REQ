@@ -230,7 +230,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                             <tbody>
                             <?php
                             $mq = mysqli_query($conn, "SELECT * FROM $tablemovies ORDER BY release_year ASC");
-                            if (mysqli_num_rows($mq) > 0):
+                            if ($mq):
                                 while ($m = mysqli_fetch_assoc($mq)):
                             ?>
                             <tr>
@@ -277,7 +277,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                             </tr>
                             <?php
                                 endwhile;
-                            else:
+                                if (mysqli_num_rows($mq) === 0):
                             ?>
                             <tr>
                                 <td colspan="8" class="text-center text-muted py-4">
@@ -321,7 +321,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                             <tbody>
                             <?php
                             $cq = mysqli_query($conn, "SELECT * FROM $tablechar ORDER BY id ASC");
-                            if ($cq && mysqli_num_rows($cq) > 0):
+                            if ($cq):
                                 while ($c = mysqli_fetch_assoc($cq)):
                                     // Ensure all expected keys exist with defaults
                                     $charId = $c['id'] ?? 'N/A';
@@ -378,7 +378,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                             </tr>
                             <?php
                                 endwhile;
-                            else:
+                                if (mysqli_num_rows($cq) === 0):
                             ?>
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-4">
@@ -460,7 +460,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                 <h2><i class="fas fa-plus me-2"></i>Add New Character</h2>
                 <button class="modal-close" id="closeCharacterModal"><i class="fas fa-times"></i></button>
             </div>
-            <form action="char_add.php" method="POST">
+            <form action="char_add.php" method="POST" id="addCharacterForm">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label"><i class="fas fa-user me-1"></i> Name <span class="text-danger">*</span></label>
@@ -497,7 +497,7 @@ $displayChars   = mysqli_num_rows(mysqli_query($conn, "SELECT id FROM $tablechar
                     <div class="col-md-6">
                         <label class="form-label"><i class="fas fa-eye me-1"></i> Display on Website?</label>
                         <select class="form-control glass-input" name="is_displayed">
-                            <option value="1">Yes — Show</option>
+                            <option value="1" selected>Yes — Show</option>
                             <option value="0">No — Hide</option>
                         </select>
                     </div>
